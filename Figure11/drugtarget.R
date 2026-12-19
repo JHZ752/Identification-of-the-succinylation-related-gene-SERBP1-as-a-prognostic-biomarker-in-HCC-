@@ -223,7 +223,7 @@ colnames(prism.pred.auc) <- gsub("-01$", "", colnames(prism.pred.auc))
 #############################################################################
 #Read the risk scores.
 #############################################################################
-score<-read.table("risk.train.txt",header = T,row.names = 1)
+score<-read.table("risk.TCGA.txt",header = T,row.names = 1)
 # Replace the trailing "A" in column names.
 
 # Scale riskScore to the range [0, 1].

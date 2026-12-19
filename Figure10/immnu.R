@@ -1,6 +1,6 @@
 
 dir.create('results')
-load('lihc_T_tpm.Rdata')
+load('exp_lihc_T.Rdata')
 tcga.dat=lihc_tumor
 library(ggplot2)
 library(ggpubr)

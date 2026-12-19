@@ -25,8 +25,6 @@ reference_label <- "T/NK cell"
 sample_name <- "HCC"
 n_cores <- 32
 
-setwd(work_dir)
-
 #### 2. Load the data and prepare the CopyKAT input ####
 
 sce <- qread(input_qs)
@@ -129,8 +127,6 @@ if (anyDuplicated(pred$original_cell)) {
   stop("去除前缀后出现重复细胞名，无法安全匹配到原始 Seurat 对象。")
 }
 
-# As requested, include cells labeled not.defined in the diploid group.
-pred$copykat.pred[pred$copykat.pred == "not.defined"] <- "diploid"
 
 print(table(pred$copykat.pred, useNA = "ifany"))
 

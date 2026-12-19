@@ -62,7 +62,7 @@ Grade <- ifelse(grepl("G1", grade_raw), "G1",
 
 cli <- data.frame(
   Gender = tools::toTitleCase(tolower(clean_value(pick_first("gender.demographic")))),
-  Age = ifelse(is.na(age), NA, ifelse(age < 60, "<60", ">=60")),
+  Age = ifelse(is.na(age), NA, ifelse(age < 65, "<65", ">=65")),
   Stage = Stage,
   Stage_group = ifelse(Stage %in% c("Stage I", "Stage II"), "Stage I-II",
                        ifelse(Stage %in% c("Stage III", "Stage IV"), "Stage III-IV", NA)),
@@ -88,7 +88,7 @@ cli$T_stage <- factor(cli$T_stage, levels = c("T1", "T2", "T3", "T4"))
 cli$Grade <- factor(cli$Grade, levels = c("G1", "G2", "G3", "G4"))
 cli$Stage_group <- factor(cli$Stage_group, levels = c("Stage I-II", "Stage III-IV"))
 cli$T_group <- factor(cli$T_group, levels = c("T1-2", "T3-4"))
-cli$Age <- factor(cli$Age, levels = c("<60", ">=60"))
+cli$Age <- factor(cli$Age, levels = c("<65", ">=65"))
 cli$AFP_group <- factor(cli$AFP_group, levels = c("<=20 ng/mL", ">20 ng/mL"))
 cli$BMI_group <- factor(cli$BMI_group, levels = c("<24", ">=24"))
 cli$Gender <- factor(cli$Gender, levels = c("Female", "Male"))

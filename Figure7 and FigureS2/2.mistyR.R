@@ -2,7 +2,7 @@
 #' Run MISTy for spatial interactions between slides
 library(mistyR)
 
-stRNA=readRDS('./stRNA_ICC1L.RDS')
+stRNA=readRDS('./stRNA_HCC2T.RDS')
 
 library(tidyverse)
 library(Seurat)
@@ -66,7 +66,7 @@ stRNA[["RCTD_props"]] <- CreateAssayObject(t(prop))
 assay_label <- "RCTD_props"
 slide=stRNA #Here stRNA contains the results of the integrated single-cell and spatial analysis.
 #Assign names.
-slide_file ='stRNA_ICC1L.RDS' #Update the names.
+slide_file ='stRNA_HCC2T.RDS' #Update the names.
 
 # set label
 assay <- assay_label
@@ -87,11 +87,11 @@ misty_res_slide <- collect_results(mout)
 save(misty_res_slide,file ='misty_cell.Rdata')
 
 
-pdf(file = "ICC1LTCRDresults/fig1.pdf",height = 6,width = 8)
+pdf(file = "HCC2TTCRDresults/fig1.pdf",height = 6,width = 8)
 mistyR::plot_improvement_stats(misty_res_slide)
 dev.off()
 
-pdf(file = "ICC1LTCRDresults/fig2.pdf",height = 6,width = 8)
+pdf(file = "HCC2TTCRDresults/fig2.pdf",height = 6,width = 8)
 mistyR::plot_view_contributions(misty_res_slide)
 dev.off()
 
@@ -129,10 +129,10 @@ p1 <- ggplot(df, aes(Target, Predictor, fill = Importance)) +
   )
 
 p1
-ggsave(p1,filename='ICC1LTCRDresults/intra.pdf',height = 6,width = 8)
+ggsave(p1,filename='HCC2TTCRDresults/intra.pdf',height = 6,width = 8)
 dev.off()
 
-pdf(file = "ICC1LTCRDresults/fig4.pdf",height = 6,width = 8)
+pdf(file = "HCC2TTCRDresults/fig4.pdf",height = 6,width = 8)
 mistyR::plot_interaction_communities(misty_res_slide, "intra", cutoff = 0.5)
 dev.off()
 
@@ -175,10 +175,10 @@ p1 <- ggplot(df, aes(Target, Predictor, fill = Importance)) +
     plot.title = element_text(size = 20, face = "bold", hjust = 0.5, color = "black")
   )
 p1
-ggsave(p1,filename='ICC1LTCRDresults/juxta_5.pdf',height = 6,width = 8)
+ggsave(p1,filename='HCC2TTCRDresults/juxta_5.pdf',height = 6,width = 8)
 dev.off()
 
-pdf(file = "ICC1LTCRDresults/fig6.pdf",height = 6,width = 8)
+pdf(file = "HCC2TTCRDresults/fig6.pdf",height = 6,width = 8)
 mistyR::plot_interaction_communities(misty_res_slide, "juxta_5", cutoff = 0.5)
 dev.off()
 
@@ -216,10 +216,10 @@ p1 <- ggplot(df, aes(Target, Predictor, fill = Importance)) +
     plot.title = element_text(size = 20, face = "bold", hjust = 0.5, color = "black")
   )
 p1
-ggsave(p1,filename='ICC1LTCRDresults/para_15.pdf',height = 6,width = 8)
+ggsave(p1,filename='HCC2TTCRDresults/para_15.pdf',height = 6,width = 8)
 dev.off()
 
-pdf(file = "ICC1LTCRDresults/fig8.pdf",height = 6,width = 8)
+pdf(file = "HCC2TTCRDresults/fig8.pdf",height = 6,width = 8)
 mistyR::plot_interaction_communities(misty_res_slide, "para_15", cutoff = 0.5)
 dev.off()
 

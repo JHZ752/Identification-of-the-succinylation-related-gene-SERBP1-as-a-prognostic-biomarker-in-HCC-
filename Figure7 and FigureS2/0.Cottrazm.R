@@ -39,8 +39,8 @@ library(Cottrazm)
 }
 
 #Load the spatial transcriptomics data and perform quality control to generate the standard Seurat QC plots.
-InDir = "./ICC-1L/"
-Sample = "ICC-1L"
+InDir = "./HCC-1L/"
+Sample = "HCC-1L"
 OutDir = paste(getwd(), "/", Sample, "/", sep = "")
 TumorST = STPreProcess(InDir = InDir, OutDir = OutDir, Sample = Sample) #The output directory becomes <current working directory>/HCC-1T/.
 
@@ -71,12 +71,12 @@ STInferCNV = STCNV(TumorST = TumorST, OutDir = OutDir, assay = "Spatial")
 TumorST = STCNVScore(TumorST = TumorST, assay = "Spatial", Sample = Sample,
                      OutDir = OutDir)
 
-saveRDS(TumorST,file ='ICC-1LTumorST.RDS')
+saveRDS(TumorST,file ='HCC-1LTumorST.RDS')
 
 
 
 getwd()
-TumorST=readRDS('ICC-1LTumorST.RDS')
+TumorST=readRDS('HCC-1LTumorST.RDS')
 
 # Inspect the basic properties of the TumorST object.
 #Identify the tumor boundary.
@@ -94,5 +94,5 @@ TumorST = BoundaryPlot(TumorSTn = TumorSTn,
                        OutDir = OutDir,
                        Sample = Sample)
 table(TumorST$Location)
-saveRDS(TumorST,file ='ICC-1LTumorST_infer.RDS')
+saveRDS(TumorST,file ='HCC-1LTumorST_infer.RDS')
 

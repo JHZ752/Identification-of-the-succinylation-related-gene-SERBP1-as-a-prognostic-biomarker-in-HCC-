@@ -60,7 +60,11 @@ read_signature <- function(filename, name, has_description) {
 signatures <- list(
   SUhighmc = read_signature("SUhighmc.gmt", "SUhighmc", has_description = TRUE),
   # This file has no GMT description field; the second field is the gene CDK1.
-  Succinylation = read_signature("Succinylation.gmt", "Succinylation", has_description = FALSE)
+  Succinylation = read_signature(
+    "Succinylation.gmt",
+    "Succinylation",
+    has_description = TRUE
+  )
 )
 
 data_env <- new.env(parent = baseenv())

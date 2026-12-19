@@ -9,6 +9,7 @@ genes <- genes[!is.na(genes) & genes != ""]
 gmt_line <- paste(
   c(
     "Succinylation",
+    "NA",
     genes
   ),
   collapse = "\t"
@@ -43,7 +44,16 @@ data=matrix(as.numeric(as.matrix(exp)),nrow=nrow(exp),dimnames=dimnames)
 data=avereps(data)
 
 # Read the gene sets.
-expressionSets=getGmt(gmtFile)
+expressionSets <- getGmt(gmtFile)
+
+actual_genes <- GSEABase::geneIds(
+  expressionSets[[1]]
+)
+
+stopifnot(
+  length(actual_genes) == 71L,
+  setequal(actual_genes, genes)
+)
 
 # Run ssGSEA.
 ssgseaScore=gsva(data, 
@@ -444,7 +454,7 @@ library(survival)
 library(survminer)
 
 # Read the TCGA-LIHC survival data and match the sample ID format used above.
-cli=read.table(file.path(tcga_dir, "TCGA-LIHC.survival.tsv"), header=T, sep="\t", check.names=F, row.names=1)
+cli=read.table("TCGA-LIHC.survival.tsv", header=T, sep="\t", check.names=F, row.names=1)
 rownames(cli) <- sub("A$", "", rownames(cli))
 colnames(cli)
 
@@ -536,11 +546,11 @@ dev.off()
 ################################################################################
 #Progression Free Survival
 ################################################################################
-cli <- read.table(file.path(tcga_dir, "TCGA-LIHC.survival.tsv"), header=TRUE, sep="\t", check.names=FALSE, row.names=1)
+cli <- read.table("TCGA-LIHC.survival.tsv", header=TRUE, sep="\t", check.names=FALSE, row.names=1)
 rownames(cli) <- sub("A$", "", rownames(cli))
-# Extract the PFI event indicator and follow-up time.
-cli <- cli[, c("PFI", "PFI.time")]
-cli$PFI.time <- cli$PFI.time / 365
+# Extract the PFS event indicator and follow-up time.
+cli <- cli[, c("PFS", "PFS.time")]
+cli$PFS.time <- cli$PFS.time / 365
 
 # Merge the survival data and scores.
 sameSample <- intersect(row.names(data), row.names(cli))
@@ -548,20 +558,20 @@ data <- data[sameSample, , drop=FALSE]
 cli <- cli[sameSample, , drop=FALSE]
 rt <- cbind(cli, data)
 
-# Recalculate the score groups for the PFI analysis.
+# Recalculate the score groups for the PFS analysis.
 Type <- ifelse(rt[, "expression"] > median(rt[, "expression"]), "High", "Low")
 rt <- cbind(rt, Type)
 # Keep only the required columns.
-rt <- rt[, c("PFI.time", "PFI", "Type")]
+rt <- rt[, c("PFS.time", "PFS", "Type")]
 
-# Convert the PFI fields to numeric values.
-rt$PFI.time <- as.numeric(rt$PFI.time)
-rt$PFI <- as.numeric(rt$PFI)
+# Convert the PFS fields to numeric values.
+rt$PFS.time <- as.numeric(rt$PFS.time)
+rt$PFS <- as.numeric(rt$PFS)
 
 ################################################################################
 # Run the log-rank test.
 ################################################################################
-diff <- survdiff(Surv(PFI.time, PFI) ~ Type, data = rt)
+diff <- survdiff(Surv(PFS.time, PFS) ~ Type, data = rt)
 pValue <- 1 - pchisq(diff$chisq, df = 1)
 
 # Format the p-value.
@@ -572,7 +582,7 @@ if (pValue < 0.001) {
 }
 
 # Fit the survival curves.
-fit <- survfit(Surv(PFI.time, PFI) ~ Type, data = rt)
+fit <- survfit(Surv(PFS.time, PFS) ~ Type, data = rt)
 
 pdf(file="PFSsurvival.pdf", onefile=FALSE, width=4, height=5)
 p1 <- ggsurvplot(

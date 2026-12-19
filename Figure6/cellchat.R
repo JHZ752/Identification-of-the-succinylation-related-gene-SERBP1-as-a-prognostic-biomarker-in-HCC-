@@ -1,24 +1,4 @@
 
-{library(ggplot2) 
-  library(cowplot) 
-  library(paletteer)  
-  library(gplots)
-  library(ggpubr)    
-  library(ggsci) 
-  library(stringr)
-  library(Seurat)
-  library(patchwork)
-  library(tidyverse)
-  library(dplyr)
-  library(CCA)
-  library(qs)
-  library(tidydr)
-  library(clustree)
-  mycolors <-c('#E64A35','#4DBBD4' ,'#01A187', '#8491B6','#739B57', '#3C5588'  ,'#F29F80'  ,
-               '#91D0C1','#AF9E85','#7F5F48','#4F4FFF','#CE3D33',
-               '#EFE685','#446983','#BB6239','#5DB1DC','#7F2268','#800202','#D8D8CD'
-  )
-}
 
 
 ##Cell-cell communication analysis-------------------------------
@@ -28,14 +8,13 @@ library(monocle)
 library(tidyverse)
 library(patchwork)
 library(CellChat)
+library(qs)
 
-sce=qread("/GSE149614.celltype_NT_scoring.qs")
+sce <- qread("GSE149614.celltype_NT_scoring.qs")
 
 table(sce$celltype)
 table(sce$tissue)
 
-# #Extract tumor cells.
-sce=sce[,sce$tissue %in% c("T")]
 
 # Calculate the median of Scoring.
 median_value <- median(sce$Scoring, na.rm = TRUE)
@@ -104,8 +83,6 @@ saveRDS(cellchat,file = 'cellchat_High.RDS')
 
 ##Next, analyze the Low group.
 # Step 1. Create a CellChat object.
-rm(list=ls()) 
-gc()
 library(Seurat)
 library(BiocGenerics)
 library(monocle)
@@ -172,7 +149,7 @@ saveRDS(cellchat,file = 'cellchat_Low.RDS')
                '#EFE685','#446983','#BB6239','#5DB1DC','#7F2268','#800202','#D8D8CD'
   )
 }
-
+sce.all <- qread("GSE149614.celltype_NT_scoring.qs")
 sce.epi=qread("sce.epi.adjust.qs")
 #Extract epithelial cells.
 
@@ -253,7 +230,6 @@ saveRDS(sce.all, "sce.all.HLepi.rds")
 
 
 #Load the results for both groups for analysis and visualization.
-rm(list = ls())
 cellchat_High <- readRDS("cellchat_High.RDS")
 cellchat_Low <- readRDS("cellchat_Low.RDS")
 
@@ -394,31 +370,3 @@ p8 <- netVisual_bubble(cellchat,
                        angle.x = 45, 
                        remove.isolate = T) #Decreased lists ligand-receptor pairs with higher communication probabilities in the control group.
 p7 + p8
-
-#5. Visualize differences in individual signaling pathways.
-#Use network plots.
-pathways.show <- c("CXCL")   #Select the signaling pathway of interest.
-weight.max <- getMaxWeight(object.list, 
-                           slot.name = c("netP"), 
-                           attribute = pathways.show) #Set a common edge weight scale across datasets.
-
-par(mfrow = c(1,2), xpd = TRUE)
-for (i in 1:length(object.list)) {
-  netVisual_aggregate(object.list[[i]], 
-                      signaling = pathways.show, 
-                      layout = "circle", 
-                      edge.weight.max = weight.max[1], 
-                      edge.width.max = 10, 
-                      signaling.name = paste(pathways.show, names(object.list)[i]))
-}
-#Use heatmaps.
-pathways.show <- c("CXCL") 
-par(mfrow = c(1,2), xpd = TRUE)
-ht <- list()
-for (i in 1:length(object.list)) {
-  ht[[i]] <- netVisual_heatmap(object.list[[i]], 
-                               signaling = pathways.show, 
-                               color.heatmap = "Reds",
-                               title.name = paste(pathways.show, "signaling ",names(object.list)[i]))
-}
-ComplexHeatmap::draw(ht[[1]] + ht[[2]], ht_gap = unit(0.5, "cm"))

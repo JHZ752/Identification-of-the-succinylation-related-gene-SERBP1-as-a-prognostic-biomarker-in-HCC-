@@ -273,7 +273,7 @@ plot_risk <- function(df, genes, tag) {
   cols <- c("#1874CD", "#CD3333")
   save_pdf(paste0(tag, ".riskScore.pdf"), 7, 4, {
     # Preserve the previous display cap. All calculations use the uncapped score.
-    plot(pmin(d$riskScore, 10), pch = 20, xlab = "Patients (increasing risk score)",
+    plot(d$riskScore, pch = 20, xlab = "Patients (increasing risk score)",
          ylab = "Risk score", col = ifelse(low, cols[1], cols[2]))
     abline(h = max(d$riskScore[low]), v = sum(low), lty = 2)
     legend("topleft", c("High risk", "Low risk"), bty = "n", pch = 19, col = rev(cols), cex = 1.2)
@@ -298,10 +298,24 @@ plot_risk <- function(df, genes, tag) {
 
 # 5. Export each risk table once. Pass the same in-memory data to every plot.
 report_cohort <- function(df, cohort, genes) {
-  tag <- if (cohort == "TCGA") "train" else cohort
+  tag <- if (cohort == "TCGA") "TCGA" else cohort
   risk <- df[, c("OS.time", "OS", genes, "riskScore", "riskGroup"), drop = FALSE]
   names(risk)[ncol(risk)] <- "Risk"
-  write.table(risk, paste0("risk.", tag, ".txt"), sep = "\t", quote = FALSE, row.names = TRUE)
+  
+  # Convert TCGA sample barcodes to 12-character patient IDs.
+  if (cohort == "TCGA") {
+    patient_ids <- substr(rownames(risk), 1, 12)
+    
+    stopifnot(
+      !anyDuplicated(patient_ids),
+      all(nchar(patient_ids) == 12)
+    )
+    
+    rownames(risk) <- patient_ids
+  }
+  
+  write.table(risk, paste0("risk.", tag, ".txt"),
+              sep = "\t", quote = FALSE, row.names = TRUE)
   plot_km(df, tag)
   auc <- plot_roc(df, tag)
   plot_risk(df, genes, tag)

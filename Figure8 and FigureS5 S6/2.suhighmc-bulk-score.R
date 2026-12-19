@@ -19,7 +19,7 @@ deg <- read.csv("SUhighmc_vs_SUlowmc_pseudobulk_sig.csv", stringsAsFactors = FAL
 genes <- unique(na.omit(deg$gene))
 
 # Build the GMT record.
-gene_set_name <- "Suhighmc"
+gene_set_name <- "SUhighmc"
 description <- "NA"
 
 gmt_line <- c(gene_set_name, description, genes)
@@ -27,14 +27,14 @@ gmt_line <- c(gene_set_name, description, genes)
 # Write the GMT file.
 write.table(
   t(gmt_line),
-  file = "Suhighmc.gmt",
+  file = "SUhighmc.gmt",
   sep = "\t",
   quote = FALSE,
   row.names = FALSE,
   col.names = FALSE
 )
 
-gmtFile="Suhighmc.gmt"               #Custom gene set file
+gmtFile="SUhighmc.gmt"               #Custom gene set file
 #Read the gene set file.
 expressionSets=getGmt(gmtFile)
 
@@ -68,7 +68,7 @@ write.table(ssgseaOut,file="ssGSEA.result.txt",sep="\t",quote=F,col.names=F)
 
 # Extract numeric SUhighmc signature scores.
 score_df <- data.frame(
-  expression = as.numeric(ssgseaScore["Suhighmc", ]),
+  expression = as.numeric(ssgseaScore["SUhighmc", ]),
   row.names = colnames(ssgseaScore)
 )
 
@@ -82,7 +82,7 @@ stopifnot(
 cutoff <- median(score_df$expression)
 
 score_df$Type <- ifelse(
-  score_df$expression > cutoff,
+  score_df$expression >= cutoff,
   "High",
   "Low"
 )

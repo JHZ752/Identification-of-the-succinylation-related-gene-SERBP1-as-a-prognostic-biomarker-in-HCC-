@@ -382,8 +382,8 @@ ggsave(file.path(harmony_dir, "Dimplot_diff_resolution_high_umap.pdf"), p_high, 
 p_tree <- clustree::clustree(cluster_meta, prefix = "RNA_snn_res.")
 ggsave(file.path(harmony_dir, "04.clustertree.pdf"), p_tree, width = 12, height = 10)
 
-# Use clusters at resolution 1 for subsequent annotation, as in the original script.
-sel.clust <- "RNA_snn_res.1"
+# Use clusters at resolution 0.8 for subsequent annotation, as in the original script.
+sel.clust <- "RNA_snn_res.0.8"
 sce.all <- SetIdent(sce.all, value = sel.clust)
 sce.all$seurat_clusters <- Idents(sce.all)
 print(table(Idents(sce.all)))
@@ -398,7 +398,7 @@ ggsave(file.path(harmony_dir, "05-cluster.TSNE.pdf"), p_cluster_tsne, width = 7,
 
 # Step 5. Inspect the new clusters, run SingleR and plot marker expression ----
 sce.all <- readRDS(file.path(harmony_dir, "sce.all_int.rds"))
-sel.clust <- "RNA_snn_res.1"
+sel.clust <- "RNA_snn_res.0.8"
 sce.all <- SetIdent(sce.all, value = sel.clust)
 cluster_id <- as.character(sce.all[[]][[sel.clust]])
 print(table(Idents(sce.all)))
@@ -502,7 +502,7 @@ table(celltype$celltype)
 sce.all@meta.data$celltype = "NA"
 
 for(i in 1:nrow(celltype)){
-  sce.all@meta.data[which(sce.all@meta.data$RNA_snn_res.1 == celltype$ClusterID[i]),'celltype'] <- celltype$celltype[i]}
+  sce.all@meta.data[which(sce.all@meta.data$RNA_snn_res.0.8 == celltype$ClusterID[i]),'celltype'] <- celltype$celltype[i]}
 table(sce.all@meta.data$celltype)
 sce.all<- subset(sce.all, subset = celltype != "None")
 #Assign the desired color to each cell type.

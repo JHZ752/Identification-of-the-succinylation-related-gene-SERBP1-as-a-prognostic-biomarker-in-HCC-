@@ -1131,7 +1131,7 @@ write.table(data.frame(Gene = common_genes), file.path(project_dir, "intersectGe
 message("Five-method intersection: ", length(common_genes), " genes.")
 if (!length(common_genes)) stop("No shared genes. Cox modeling cannot proceed.")
 
-ml_table_file <- file.path(project_dir, "Table9. ML Results.xlsx")
+ml_table_file <- file.path(project_dir, "Table. ML Results.xlsx")
 write_ml_results_table(ml_table_file, lasso_table, gbm_table, dt_table, rf_table, svm_table)
 message("Exported machine-learning results: ", ml_table_file)
 

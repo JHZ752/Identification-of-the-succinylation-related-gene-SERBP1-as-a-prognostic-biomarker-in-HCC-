@@ -885,7 +885,7 @@ gsea_obj <- GSEA(
   geneList = geneList,
   TERM2GENE = term2gene,
   pvalueCutoff = 1,
-  minGSSize = 1,
+  minGSSize = 5,
   maxGSSize = 500,
   verbose = FALSE
 )

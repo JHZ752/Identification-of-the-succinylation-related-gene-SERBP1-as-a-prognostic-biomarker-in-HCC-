@@ -184,40 +184,6 @@ P1+canvas(width = 6,height = 5)
 ggsave(P1,filename="CytoTRACE_epigroup.pdf",width = 6,height = 5)
 
 
-#Analyze the correlation between CytoTRACE and LR scores.
-boxdata <- data.frame(Cell = names(results$CytoTRACE),cytoTRACE=results$CytoTRACE)
-
-phenotype<-sce.epi@meta.data
-phenotype$Cell<-rownames(phenotype)
-colnames(phenotype)
-phenotype<-phenotype[,c('Cell',"SUscore_adjusted")]
-#Extract group assignments.
-boxdata <- left_join(boxdata,phenotype[,c('Cell','SUscore_adjusted')],by='Cell')
-rownames(boxdata)<-boxdata[,1]
-boxdata$Cell<-NULL
-boxdata$CytoTRACE <- as.numeric(boxdata$cytoTRACE)
-boxdata$SUscore_adjusted <- as.numeric(boxdata$SUscore_adjusted)
-
-#Scatter plot
-t <- ggscatter(boxdata, x = "SUscore_adjusted", y = "cytoTRACE",
-               size = 1.5,
-               color = "#F29F80", # Point color
-               add = "reg.line",  # Add a regression line.
-               add.params = list(color = "grey", fill = "grey", size = 1),  # Customize the regression line color.
-               conf.int = TRUE  # Add a confidence interval.
-) +
-  stat_cor(method = "spearman", #pearson,
-           label.x = 0.25, # X coordinate of the correlation coefficient label
-           label.y = 1.2, # Y coordinate of the correlation coefficient label
-           size = 6) +  # Size of the correlation coefficient label
-  xlab("SUscore") +
-  ylab("cytoTRACE") +
-  theme(plot.title = element_text(hjust = 0.5))
-t
-library(ggview)
-t+canvas(width = 5.5,height = 5)
-ggsave(t,filename="CytoTRACE_score_cor.pdf",width = 5.5,height = 5)
-dev.off()
 
 
 #############################################
@@ -300,7 +266,7 @@ save(Mono.cds,unsup_clustering_genes,file="Mono.cds.hepato_adj.Rdata")
 
 library(viridis)
 library(scatterpie)
-load("Mono.cds.hepato_T.Rdata")
+load("Mono.cds.hepato_adj.Rdata")
 
 pie_cols <- c("SUhighmc" = "#bc3c29", "SUlowmc" = "#0072b5")
 trend_colors <- c("SUhighmc" = "#18927f", "SUlowmc" = "#3e4e7a")
@@ -449,7 +415,7 @@ library(Biobase)
 library(reshape2)
 library(mgcv)
 
-sce.epi<-qread("/data/t001/snoopy/Succinylation/GSE149614单细胞多种评分/4.提取上皮细胞进行分组富集分析/sce.epi.adjust.qs")
+sce.epi<-qread("sce.epi.adjust.qs")
 
 
 # 4.1 Retrieve the genes in each Hallmark pathway.
@@ -582,7 +548,7 @@ print(grep("HALLMARK|Hallmark|Scoring", colnames(sce@meta.data), value = TRUE))
 # Add the Scoring values.
 # ------------------------------------------------------------------------------
 # Select the columns to transfer to Epi.cds.
-score_cols <- c(score_cols_named, "UCell")
+score_cols <- c(score_cols_named, "Scoring")
 
 # Verify that these columns exist.
 missing_score_cols <- setdiff(score_cols, colnames(sce@meta.data))
@@ -651,10 +617,7 @@ data_long_g <- reshape2::melt(
 ) %>%
   dplyr::mutate(
     Pathway = gsub("^HALLMARK_|_Score$", "", Pathway)
-  ) %>%
-  dplyr::mutate(
-    Pathway = dplyr::if_else(Pathway == "UCell", "Scoring", Pathway)
-  )
+  ) 
 
 # Keep the original Hallmark order and place MCD last.
 pathway_order <- c(

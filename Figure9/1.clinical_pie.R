@@ -97,7 +97,7 @@ dat <- data.frame(
                  levels = c("alive", "dead"), labels = c("Alive", "Dead")),
   Gender = factor(tolower(cleanValue(clinical[["gender.demographic"]])),
                   levels = c("female", "male"), labels = c("Female", "Male")),
-  Age = factor(ifelse(age < 60, "<60", ">=60"), levels = c("<60", ">=60")),
+  Age = factor(ifelse(age < 65, "<65", ">=65"), levels = c("<65", ">=65")),
   AFP = factor(ifelse(afp <= 20, "<=20 ng/mL", ">20 ng/mL"),
                levels = c("<=20 ng/mL", ">20 ng/mL")),
   Grade = factor(grade, levels = paste0("G", 1:4)),

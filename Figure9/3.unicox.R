@@ -96,7 +96,7 @@ dev.off()
 
 
                               #####Perform multivariable prognostic analysis.####
-risk=read.table("risk.train.txt", header=T, sep="\t", check.names=F, row.names=1) 
+risk=read.table("risk.TCGA.txt", header=T, sep="\t", check.names=F, row.names=1) 
 cli=read.table("clinical.txt", header=T, sep="\t", check.names=F, row.names=1)      #Read the clinical data file.
 #Merge the data.
 sameSample=intersect(row.names(cli),row.names(risk))
